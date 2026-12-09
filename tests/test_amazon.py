@@ -130,6 +130,8 @@ async def test_first_product_link_in_watch_answer(http, answer, expected):
         ("https://link.amazon/B01abc", "https://amzlinks.in/B01abc", "B0GL22B4VQ"),
         # Real chain (Nov 2026): amzlink.to/<code> -> r.amzlink.to/?... -> amazon.it/dp/<ASIN>
         ("https://amzlink.to/az0kGqTudJpp2", "https://r.amzlink.to/?id=1", "B0FJM47NB2"),
+        # Real chain (Dec 2026, offertepuntotech): ofclub.click/<code> -> r.amzlink.to/?... -> amazon.it/dp/<ASIN>
+        ("https://ofclub.click/0ftjxk9", "https://r.amzlink.to/?id=2", "B0CVYLY7TG"),
     ],
 )
 async def test_intermediate_host_followed_only_after_a_short_link(http, short_link, redirector, asin):
@@ -187,3 +189,12 @@ async def test_explicit_port_is_not_requested(http):
     _, requested = http
     assert await amazon.resolve_amazon_url("https://amzn.to:8443/abc") is None
     assert requested == []
+
+
+async def test_x_gd_short_link_resolves_to_amazon_url(http):
+    # Real chain (Dec 2026, offertesmartworld): x.gd/<code> -> amazon.it/dp/<ASIN>
+    redirects, requested = http
+    redirects["https://x.gd/FhIakS"] = "https://www.amazon.it/dp/B0DX1GQK9J?tag=aff-21"
+
+    assert amazon.asin_from_url(await amazon.resolve_amazon_url("https://x.gd/FhIakS")) == "B0DX1GQK9J"
+    assert requested == ["https://x.gd/FhIakS"]
