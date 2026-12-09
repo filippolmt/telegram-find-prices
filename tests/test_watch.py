@@ -176,3 +176,15 @@ async def test_watch_a_name_shaped_like_an_asin_but_not_starting_b0_stays_a_name
 
     with db_session_factory() as session:
         assert session.query(Product).one().asin is None
+
+
+async def test_watch_a_command_given_as_the_product_saves_nothing(monkeypatch, db_session_factory):
+    # '/watch /history' must not watch a product named '/history'
+    bot = registered_bot(monkeypatch, db_session_factory)
+    event = conversation_event([])
+
+    await bot.bot_client.dispatch("/watch /history", event)
+
+    assert event.replies == [t("command_while_asking", "en")]
+    with db_session_factory() as session:
+        assert session.query(Product).count() == 0

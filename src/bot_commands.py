@@ -32,7 +32,7 @@ from models import (
     User,
 )
 from price_parser import parse_target_price
-from prompts import NO_KEYWORDS, SKIP_KEYWORDS, YES_KEYWORDS, conversation
+from prompts import NO_KEYWORDS, YES_KEYWORDS, conversation, is_skip
 from translations import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, t
 
 log = logging.getLogger(__name__)
@@ -353,12 +353,9 @@ class BotCommands:
                 if product_name is None:
                     return
 
-                asin = None
-                link = await first_product_link(product_name)
-                if link is None and (typed_asin := bare_asin(product_name)):
-                    link = typed_asin, None
-                if link:
-                    asin, url = link
+                # A typed ASIN has no URL, so no slug to suggest keywords from
+                asin, url = await first_product_link(product_name) or (bare_asin(product_name), None)
+                if asin:
                     suggested = url and slug_keywords(url)
                     if suggested:
                         keywords = await ask.text("watch_asin_keywords", asin=asin, keywords=suggested)
@@ -368,7 +365,7 @@ class BotCommands:
                         return
                     if suggested and keywords.lower() in YES_KEYWORDS:
                         product_name = suggested
-                    elif has_keywords(keywords) and keywords.lower() not in SKIP_KEYWORDS:
+                    elif has_keywords(keywords) and not is_skip(keywords):
                         product_name = keywords
                     else:
                         # Match by link only: the ASIN as name also matches posts quoting it
@@ -386,7 +383,7 @@ class BotCommands:
                 if price_text is None:
                     return
                 target_price = None
-                if price_text.lower() not in SKIP_KEYWORDS:
+                if not is_skip(price_text):
                     target_price = parse_target_price(price_text)
                     if target_price is None:
                         await event.respond(t("watch_invalid_price", ctx.lang))
@@ -395,7 +392,7 @@ class BotCommands:
                 cat_text = await ask.text("watch_ask_category")
                 if cat_text is None:
                     return
-                category = None if cat_text.lower() in SKIP_KEYWORDS else cat_text.lower()
+                category = None if is_skip(cat_text) else cat_text.lower()
 
                 product_name_lower = product_name.lower()
                 suggested_price = None
@@ -425,7 +422,7 @@ class BotCommands:
                     answer = answer.lower()
                     if answer in YES_KEYWORDS:
                         target_price = suggested_price
-                    elif answer not in SKIP_KEYWORDS | NO_KEYWORDS:
+                    elif not is_skip(answer) and answer not in NO_KEYWORDS:
                         target_price = parse_target_price(answer)
                         if target_price is None:
                             await event.respond(t("watch_invalid_price", ctx.lang))
