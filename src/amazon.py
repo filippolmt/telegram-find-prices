@@ -31,6 +31,8 @@ _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 
 _AMAZON_HOST_RE = re.compile(r"(?:www\.|m\.|smile\.)?amazon\.(?:[a-z]{2,3}|co\.[a-z]{2}|com\.[a-z]{2})")
 _ASIN_PATH_RE = re.compile(r"/(?:dp|gp/product)/([a-z0-9]{10})(?:[/?]|$)", re.IGNORECASE)
+# A product ASIN typed on its own; books use their ISBN-10, which is left a name
+_BARE_ASIN_RE = re.compile(r"b0[a-z0-9]{8}", re.IGNORECASE)
 _SLUG_PATH_RE = re.compile(r"^/([^/]+)/dp/", re.IGNORECASE)
 
 
@@ -46,6 +48,11 @@ def asin_from_url(url: str) -> str | None:
     parts = _amazon_parts(url)
     match = parts and _ASIN_PATH_RE.search(parts.path)
     return match.group(1).upper() if match else None
+
+
+def bare_asin(text: str) -> str | None:
+    """The ASIN when text is nothing but a product ASIN ('B07WDJMNY2'), else None."""
+    return text.upper() if _BARE_ASIN_RE.fullmatch(text) else None
 
 
 def slug_keywords(url: str) -> str | None:

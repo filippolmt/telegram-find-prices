@@ -15,7 +15,7 @@ from telethon.errors import RPCError
 from telethon.tl.functions.bots import SetBotCommandsRequest
 from telethon.tl.types import BotCommand, BotCommandScopeUsers
 
-from amazon import first_product_link, slug_keywords, urls_in_text
+from amazon import bare_asin, first_product_link, slug_keywords, urls_in_text
 from channel_changes import ChannelChanges, Decision, request_label
 from channel_folder import ChannelFolder, MonitoredChannels
 from channel_requests import ChannelRequests
@@ -354,9 +354,12 @@ class BotCommands:
                     return
 
                 asin = None
-                if link := await first_product_link(product_name):
+                link = await first_product_link(product_name)
+                if link is None and (typed_asin := bare_asin(product_name)):
+                    link = typed_asin, None
+                if link:
                     asin, url = link
-                    suggested = slug_keywords(url)
+                    suggested = url and slug_keywords(url)
                     if suggested:
                         keywords = await ask.text("watch_asin_keywords", asin=asin, keywords=suggested)
                     else:

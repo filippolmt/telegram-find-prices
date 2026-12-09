@@ -60,6 +60,10 @@ class Prompt:
         if answer.lower() in CANCEL_KEYWORDS:
             await self._event.respond(t("operation_cancelled", self._ctx.lang))
             return None
+        if answer.startswith("/") and answer.lower() not in SKIP_KEYWORDS:
+            # Another command, not an answer: Telethon holds one conversation per chat, so it did not start either
+            await self._event.respond(t("command_while_asking", self._ctx.lang))
+            return None
         return answer
 
     async def pick(self, prompt_key: str, choices: list[tuple[str, T]]) -> T | None:
