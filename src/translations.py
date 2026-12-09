@@ -26,12 +26,13 @@ MESSAGES = {
         "not_authorized": "You are not authorized to use this bot.",
         "users_only": "This bot works only for user accounts, in a private chat.",
         "operation_cancelled": "Operation cancelled.",
+        "command_while_asking": "Operation cancelled: that is a command, not an answer. Send the command again on its own.",
         "timed_out": "Timed out. Try again with {command}.",
         "invalid_choice": "Invalid choice. Try again with {command}.",
         "number_out_of_range": "Number out of range. Try again with {command}.",
 
         # /start
-        "welcome": "Hi {name}, welcome! Use /watch to follow a product, also in one message: /watch <name or Amazon link>. /list_channels shows the channels monitored for everyone.",
+        "welcome": "Hi {name}, welcome! Use /watch to follow a product, also in one message: /watch <name, Amazon link or ASIN>. /list_channels shows the channels monitored for everyone.",
         "folder_channels_monitored": "Channels monitored from your Telegram folder «{folder}»: {count}. Channels you add to it or remove from it follow within 10 minutes.",
 
         # /add_channel
@@ -49,9 +50,9 @@ MESSAGES = {
         "no_requests": "No channel requests are pending.",
 
         # /watch
-        "watch_ask_product": "What product do you want to monitor? Type its name or send an Amazon product link. (type /cancel to abort)",
+        "watch_ask_product": "What product do you want to monitor? Type its name, or send an Amazon product link or its ASIN (B0…). (type /cancel to abort)",
         "watch_asin_keywords": "Amazon product {asin}: posts linking to it will match.\nSuggested keywords, to also match other variants and posts without the link: {keywords}\nReply 'ok' to accept, type your own keywords, or /skip to match by link only.",
-        "watch_link_not_product": "I can't read an Amazon product from that link. Try again with /watch, sending the product name or a link like amazon.it/dp/… or amzn.eu/d/….",
+        "watch_link_not_product": "I can't read an Amazon product from that link. Try again with /watch, sending the product name, its ASIN (B0…) or a link like amazon.it/dp/… or amzn.eu/d/….",
         "watch_asin_no_keywords": "Amazon product {asin}: posts linking to it will match.\nType keywords to also match other variants and posts without the link, or /skip to match by link only.",
         "watch_ask_price": "At what price do you want to be notified?\nEnter a price (e.g. 799) or /skip to be notified at any price.",
         "watch_name_no_keywords": "The product name needs letters or digits. Try again with /watch.",
@@ -164,12 +165,13 @@ MESSAGES = {
         "not_authorized": "Non sei autorizzato ad usare questo bot.",
         "users_only": "Questo bot funziona solo con account utente, in una chat privata.",
         "operation_cancelled": "Operazione annullata.",
+        "command_while_asking": "Operazione annullata: quello è un comando, non una risposta. Invia di nuovo il comando da solo.",
         "timed_out": "Tempo scaduto. Riprova con {command}.",
         "invalid_choice": "Scelta non valida. Riprova con {command}.",
         "number_out_of_range": "Numero fuori intervallo. Riprova con {command}.",
 
         # /start
-        "welcome": "Ciao {name}, benvenuto! Usa /watch per seguire un prodotto, anche in un solo messaggio: /watch <nome o link Amazon>. /list_channels mostra i canali monitorati per tutti.",
+        "welcome": "Ciao {name}, benvenuto! Usa /watch per seguire un prodotto, anche in un solo messaggio: /watch <nome, link Amazon o ASIN>. /list_channels mostra i canali monitorati per tutti.",
         "folder_channels_monitored": "Canali monitorati dal tuo folder Telegram «{folder}»: {count}. I canali che aggiungi o togli dal folder vengono aggiornati entro 10 minuti.",
 
         # /add_channel
@@ -187,9 +189,9 @@ MESSAGES = {
         "no_requests": "Nessuna richiesta sui canali in attesa.",
 
         # /watch
-        "watch_ask_product": "Quale prodotto vuoi monitorare? Scrivi il nome o invia il link di un prodotto Amazon. (scrivi /annulla per annullare)",
+        "watch_ask_product": "Quale prodotto vuoi monitorare? Scrivi il nome, o invia il link o l'ASIN (B0…) di un prodotto Amazon. (scrivi /annulla per annullare)",
         "watch_asin_keywords": "Prodotto Amazon {asin}: i post con un link a questo prodotto verranno segnalati.\nParole chiave suggerite, per segnalare anche altre varianti e post senza link: {keywords}\nRispondi 'ok' per accettare, scrivi le tue parole chiave, o /salta per usare solo il link.",
-        "watch_link_not_product": "Non riesco a leggere un prodotto Amazon da quel link. Riprova con /watch, inviando il nome del prodotto o un link come amazon.it/dp/… o amzn.eu/d/….",
+        "watch_link_not_product": "Non riesco a leggere un prodotto Amazon da quel link. Riprova con /watch, inviando il nome del prodotto, il suo ASIN (B0…) o un link come amazon.it/dp/… o amzn.eu/d/….",
         "watch_asin_no_keywords": "Prodotto Amazon {asin}: i post con un link a questo prodotto verranno segnalati.\nScrivi delle parole chiave per segnalare anche altre varianti e post senza link, o /salta per usare solo il link.",
         "watch_ask_price": "A quale prezzo vuoi essere notificato?\nInserisci un prezzo (es. 799) o /salta per essere notificato a qualsiasi prezzo.",
         "watch_name_no_keywords": "Il nome del prodotto deve contenere lettere o numeri. Riprova con /watch.",

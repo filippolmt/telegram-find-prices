@@ -16,13 +16,14 @@ from urllib.parse import urljoin, urlsplit
 log = logging.getLogger(__name__)
 
 AMAZON_SHORT_LINK_HOSTS = {"link.amazon", "amzn.to", "amzn.eu"}
-# Hosts requested when a post links to them: Amazon's own, plus amzlink.to, a third-party
-# shortener that is the only link form some channels (RisparmiareSulWeb) use.
-SHORT_LINK_HOSTS = AMAZON_SHORT_LINK_HOSTS | {"amzlink.to"}
+# Hosts requested when a post links to them: Amazon's own, plus the third-party shorteners that are
+# the only link form some channels use: amzlink.to (RisparmiareSulWeb), ofclub.click (offertepuntotech),
+# x.gd (offertesmartworld).
+SHORT_LINK_HOSTS = AMAZON_SHORT_LINK_HOSTS | {"amzlink.to", "ofclub.click", "x.gd"}
 # Redirector -> the short-link hosts it may be reached from, in one hop. Never requested when a post links to it directly.
 REDIRECT_HOSTS = {
     "amzlinks.in": AMAZON_SHORT_LINK_HOSTS,  # Button, Inc.: link.amazon -> amzlinks.in -> amazon.it
-    "r.amzlink.to": {"amzlink.to"},  # amzlink.to -> r.amzlink.to -> amazon.it
+    "r.amzlink.to": {"amzlink.to", "ofclub.click"},  # amzlink.to or ofclub.click -> r.amzlink.to -> amazon.it
 }
 MAX_HOPS = 3
 _TIMEOUT = 5  # seconds per request
@@ -31,6 +32,8 @@ _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 
 _AMAZON_HOST_RE = re.compile(r"(?:www\.|m\.|smile\.)?amazon\.(?:[a-z]{2,3}|co\.[a-z]{2}|com\.[a-z]{2})")
 _ASIN_PATH_RE = re.compile(r"/(?:dp|gp/product)/([a-z0-9]{10})(?:[/?]|$)", re.IGNORECASE)
+# A product ASIN typed on its own; books use their ISBN-10, which is left a name
+_BARE_ASIN_RE = re.compile(r"b0[a-z0-9]{8}", re.IGNORECASE)
 _SLUG_PATH_RE = re.compile(r"^/([^/]+)/dp/", re.IGNORECASE)
 
 
@@ -46,6 +49,11 @@ def asin_from_url(url: str) -> str | None:
     parts = _amazon_parts(url)
     match = parts and _ASIN_PATH_RE.search(parts.path)
     return match.group(1).upper() if match else None
+
+
+def bare_asin(text: str) -> str | None:
+    """The ASIN when text is nothing but a product ASIN ('B07WDJMNY2'), else None."""
+    return text.upper() if _BARE_ASIN_RE.fullmatch(text) else None
 
 
 def slug_keywords(url: str) -> str | None:

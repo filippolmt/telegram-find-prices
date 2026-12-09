@@ -9,7 +9,7 @@ Telegram bot that monitors channels and notifies you when a product you're looki
 - `/remove_channel` - Stop monitoring a channel: the owner's account leaves it. Other users file a request, as for `/add_channel`
 - `/list_channels` - Show the monitored channels, shared by every user, and your pending requests
 - `/requests` - Owner only: pending channel requests, each with Approve/Reject buttons (a rejection asks for a reason, sent to the requesters)
-- `/watch` - Add a product to monitor by name or Amazon product link (with optional target price and category); `/watch <name or link>` skips the first question. A product added by link also matches posts that link to it through Amazon short links (`link.amazon`, `amzn.to`, `amzn.eu`) or the `amzlink.to` shortener
+- `/watch` - Add a product to monitor by name, Amazon product link or ASIN (`B0…`) (with optional target price and category); `/watch <name, link or ASIN>` skips the first question. A product added by link also matches posts that link to it through Amazon short links (`link.amazon`, `amzn.to`, `amzn.eu`) or the `amzlink.to`, `ofclub.click` and `x.gd` shorteners
 - `/list_products` - Show your monitored products
 - `/unwatch` - Remove a product from monitoring
 - `/history` - View price history for a product

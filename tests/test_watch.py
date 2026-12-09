@@ -142,3 +142,49 @@ def test_watch_addressed_to_another_bot_is_not_handled(monkeypatch, db_session_f
     bot = registered_bot(monkeypatch, db_session_factory, bot_username="find_bot")
 
     assert [h for b, h in bot.bot_client.handlers if getattr(b, "pattern", None) and b.pattern("/watch@other_bot x")] == []
+
+
+async def test_watch_another_command_as_product_name_saves_nothing(monkeypatch, db_session_factory):
+    bot = registered_bot(monkeypatch, db_session_factory)
+    event = conversation_event(["/watch b07wdjmny2"])
+
+    await bot.bot_client.dispatch("/watch", event)
+
+    assert event.replies == [t("watch_ask_product", "en"), t("command_while_asking", "en")]
+    with db_session_factory() as session:
+        assert session.query(Product).count() == 0
+
+
+@pytest.mark.parametrize("given", ["B07WDJMNY2", "b07wdjmny2"])
+async def test_watch_takes_a_bare_asin_as_the_product(monkeypatch, db_session_factory, given):
+    bot = registered_bot(monkeypatch, db_session_factory)
+    event = conversation_event(["/skip", "/skip", "/skip"])
+
+    await bot.bot_client.dispatch(f"/watch {given}", event)
+
+    assert event.replies[0] == t("watch_asin_no_keywords", "en", asin="B07WDJMNY2")
+    with db_session_factory() as session:
+        product = session.query(Product).one()
+        assert (product.name, product.asin) == ("b07wdjmny2", "B07WDJMNY2")
+
+
+async def test_watch_a_name_shaped_like_an_asin_but_not_starting_b0_stays_a_name(monkeypatch, db_session_factory):
+    bot = registered_bot(monkeypatch, db_session_factory)
+    event = conversation_event(["/skip", "/skip"])
+
+    await bot.bot_client.dispatch("/watch rtx5090ti1", event)
+
+    with db_session_factory() as session:
+        assert session.query(Product).one().asin is None
+
+
+async def test_watch_a_command_given_as_the_product_saves_nothing(monkeypatch, db_session_factory):
+    # '/watch /history' must not watch a product named '/history'
+    bot = registered_bot(monkeypatch, db_session_factory)
+    event = conversation_event([])
+
+    await bot.bot_client.dispatch("/watch /history", event)
+
+    assert event.replies == [t("command_while_asking", "en")]
+    with db_session_factory() as session:
+        assert session.query(Product).count() == 0

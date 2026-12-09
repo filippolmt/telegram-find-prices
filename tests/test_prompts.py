@@ -91,3 +91,11 @@ async def test_prompt_is_in_the_user_language():
 
     await _text(event, CommandContext(1, "owner", "it"))
     assert event.replies[-1] == t("operation_cancelled", "it")
+
+
+async def test_text_another_command_as_answer_cancels_and_says_to_send_it_again():
+    # Telethon holds one conversation per chat: the new command cannot start while this one waits
+    event = conversation_event(["/watch b07wdjmny2"])
+
+    assert await _text(event) is None
+    assert event.replies == [t("add_channel_prompt", "en"), t("command_while_asking", "en")]

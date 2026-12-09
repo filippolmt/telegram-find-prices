@@ -20,6 +20,11 @@ NO_KEYWORDS = {"no"}
 
 _TIMEOUT_SECONDS = 60
 
+
+def is_skip(answer: str) -> bool:
+    """Whether an answer skips an optional question ('/skip', 'salta', …)."""
+    return answer.lower() in SKIP_KEYWORDS
+
 T = TypeVar("T")
 
 
@@ -59,6 +64,10 @@ class Prompt:
             answer = (response.raw_text or "").strip()
         if answer.lower() in CANCEL_KEYWORDS:
             await self._event.respond(t("operation_cancelled", self._ctx.lang))
+            return None
+        if answer.startswith("/") and not is_skip(answer):
+            # Another command, not an answer: Telethon holds one conversation per chat, so it did not start either
+            await self._event.respond(t("command_while_asking", self._ctx.lang))
             return None
         return answer
 
